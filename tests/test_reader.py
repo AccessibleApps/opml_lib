@@ -98,3 +98,24 @@ def test_read_opml_skips_entries_without_url():
     assert all(entry["url"] is not None for entry in result)
     titles = [entry["title"] for entry in result]
     assert "Category Without URL" not in titles
+
+
+def test_read_uses_first_nonblank_feed_url(tmp_path: Path):
+    source = tmp_path / "subscriptions.opml"
+    source.write_text(
+        """<opml version="1.0"><body>
+        <outline text="Folder" xmlUrl=" ">
+            <outline text="A" xmlUrl="" url="https://example.org/a"/>
+            <outline text="B" xmlUrl="  " url="https://example.org/b"/>
+            <outline text="C" xmlUrl="https://example.org/c" url="https://example.org/other"/>
+        </outline>
+        <outline text="Empty" url=""/>
+        </body></opml>""",
+        encoding="utf-8",
+    )
+
+    assert [entry["url"] for entry in read_opml(str(source))] == [
+        "https://example.org/a",
+        "https://example.org/b",
+        "https://example.org/c",
+    ]

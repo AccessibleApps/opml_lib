@@ -26,8 +26,8 @@ def read_opml(filename: str) -> list[OPMLEntry]:
             title: str = html_stripper.extract_text(raw_title)  # pyright: ignore[reportAttributeAccessIssue]
         except (AttributeError, ValueError):  # html_stripper can fail on malformed input
             title = raw_title
-        url: str | None = getattr(outline, "xmlUrl", getattr(outline, "url", None))
-        if url is None:  # pragma: no cover - xpath already filters for xmlUrl or url
+        url = getattr(outline, "xmlUrl", "").strip() or getattr(outline, "url", "").strip()
+        if not url:
             continue
         link: str | None = getattr(outline, "htmlUrl", None)
         new: OPMLEntry = {
