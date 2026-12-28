@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree
 
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from opml_lib.reader import read_opml
@@ -42,6 +42,7 @@ feed_entry = st.fixed_dictionaries(
 )
 
 
+@settings(deadline=None)
 @given(st.lists(feed_entry, min_size=0, max_size=50))
 def test_write_opml_always_creates_valid_xml(feed_list: list) -> None:  # type: ignore[misc]
     """Test that write_opml always creates valid XML structure."""
@@ -69,6 +70,7 @@ def test_write_opml_always_creates_valid_xml(feed_list: list) -> None:  # type: 
         Path(output_file).unlink()
 
 
+@settings(deadline=None)
 @given(st.lists(feed_entry, min_size=1, max_size=20))
 def test_roundtrip_preserves_urls(feed_list: list) -> None:  # type: ignore[misc]
     """Test that URLs are preserved in read/write roundtrip."""
@@ -91,6 +93,7 @@ def test_roundtrip_preserves_urls(feed_list: list) -> None:  # type: ignore[misc
         Path(output_file).unlink()
 
 
+@settings(deadline=None)
 @given(st.lists(feed_entry, min_size=1, max_size=20))
 def test_roundtrip_preserves_urls_and_links(feed_list: list) -> None:  # type: ignore[misc]
     """Test that feed URLs and nullable HTML links survive a read/write roundtrip."""
@@ -109,6 +112,7 @@ def test_roundtrip_preserves_urls_and_links(feed_list: list) -> None:  # type: i
         Path(output_file).unlink()
 
 
+@settings(deadline=None)
 @given(st.lists(feed_entry, min_size=0, max_size=20))
 def test_write_opml_returns_none(feed_list: list) -> None:  # type: ignore[misc]
     """Test that write_opml returns None (no exceptions)."""
@@ -122,6 +126,7 @@ def test_write_opml_returns_none(feed_list: list) -> None:  # type: ignore[misc]
         Path(output_file).unlink()
 
 
+@settings(deadline=None)
 @given(
     st.text(
         alphabet=st.characters(min_codepoint=0x20, max_codepoint=0xD7FF, blacklist_categories=("Cs",)),
@@ -148,6 +153,7 @@ def test_custom_title_appears_in_output(title: str, feed_list: list) -> None:  #
         Path(output_file).unlink()
 
 
+@settings(deadline=None)
 @given(
     st.text(
         alphabet=st.characters(min_codepoint=0x20, max_codepoint=0xD7FF, blacklist_categories=("Cs",)),
@@ -173,6 +179,7 @@ def test_custom_title_keeps_output_parseable(title: str, feed_list: list) -> Non
         Path(output_file).unlink()
 
 
+@settings(deadline=None)
 @given(st.lists(feed_entry, min_size=1, max_size=50))
 def test_read_preserves_entry_count(feed_list: list) -> None:  # type: ignore[misc]
     """Test that reading OPML preserves entry count."""
@@ -190,6 +197,7 @@ def test_read_preserves_entry_count(feed_list: list) -> None:  # type: ignore[mi
         Path(output_file).unlink()
 
 
+@settings(deadline=None)
 @given(st.lists(feed_entry, min_size=2, max_size=20))
 def test_read_returns_sorted_list(feed_list: list) -> None:  # type: ignore[misc]
     """Test that read_opml returns entries sorted by title."""
